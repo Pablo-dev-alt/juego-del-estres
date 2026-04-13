@@ -1,0 +1,481 @@
+<!-- Por favor no toquen los codigos para funcionen mejor atte: Mateo Gajardo -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un día en el centro</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+            color: white;
+            background: url("assets/img/El Prado.jpg") center/cover fixed no-repeat;
+            overflow-x: hidden;
+            animation: tectonic 40s ease-in-out infinite alternate;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes tectonic {
+            0% { background-position: center top; }
+            50% { background-position: left center; }
+            100% { background-position: center bottom; }
+        }
+
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 760px;
+            background: rgba(10, 10, 10, 0.65);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 24px;
+            padding: 36px 32px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(8px);
+        }
+
+        .title {
+            margin: 0 0 8px;
+            font-size: clamp(2.6rem, 5vw, 4rem);
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            margin: 0 0 28px;
+            color: #d7d7d7;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 200px;
+            padding: 14px 24px;
+            margin: 0 auto;
+            background-color: #f39c12;
+            color: white;
+            border: none;
+            border-radius: 999px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: transform 0.25s ease, background-color 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .button:hover {
+            background-color: #d87c0a;
+            transform: translateY(-2px);
+        }
+
+        .stress-container {
+            margin: 30px 0 18px;
+        }
+
+        .stress-bar {
+            width: 100%;
+            height: 18px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+        }
+
+        .stress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2ecc71, #f1c40f, #e74c3c);
+            transition: width 0.5s ease;
+        }
+
+        .stress-text {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #f0f0f0;
+        }
+
+        .game-content {
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: opacity 0.4s ease, max-height 0.4s ease;
+        }
+
+        .game-content.visible {
+            opacity: 1;
+            max-height: 1000px;
+        }
+
+        .video-background {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .video-background.visible {
+            opacity: 1;
+        }
+
+        .video-background video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+            display: block;
+        }
+
+        .video-section {
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: opacity 0.4s ease, max-height 0.4s ease;
+            margin-bottom: 24px;
+        }
+
+        .video-section.visible {
+            opacity: 1;
+            max-height: 800px;
+        }
+
+        .video-section video {
+            width: 100%;
+            height: 100%;
+            border-radius: 18px;
+            display: block;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+        }
+
+        #text {
+            margin: 0 0 22px;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            min-height: 84px;
+        }
+
+        #options {
+            display: grid;
+            gap: 14px;
+            justify-items: center;
+        }
+
+        .ending {
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .restart {
+            background-color: #27ae60;
+        }
+
+        .restart:hover {
+            background-color: #1e8449;
+        }
+    </style>
+</head>
+<body>
+    <div id="videoBg" class="video-background hidden">
+        <video id="introVideo" autoplay muted loop playsinline>
+            <source src="assets/video/PlazaAvaroa.mp4" type="video/mp4">
+            Tu navegador no soporta video HTML5.
+        </video>
+    </div>
+
+    <audio id="introAudio" autoplay loop preload="auto">
+        <source src="assets/audio/Intro.wav" type="audio/wav">
+        Tu navegador no soporta audio HTML5.
+    </audio>
+
+    <div class="hero">
+        <div class="container">
+            <div id="startSection">
+                <h1 class="title">Un día en el centro</h1>
+                <p class="subtitle">Comienza la experiencia urbana en el prado paceño</p>
+                <button id="startButton" class="button">Empezar</button>
+            </div>
+
+            <div class="stress-container">
+                <div class="stress-bar">
+                    <div class="stress-fill" id="stressFill"></div>
+                </div>
+                <div class="stress-text">Estrés: <span id="stressValue">0</span>/100</div>
+            </div>
+
+            <div id="gameContent" class="game-content">
+                <p id="text">Presiona el botón de empezar para vivir la experiencia.</p>
+                <div id="options"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const introAudio = document.getElementById('introAudio');
+        introAudio.volume = 0.8;
+        introAudio.loop = true;
+
+        const busAudio = new Audio('assets/audio/Minibús.wav');
+        busAudio.preload = 'auto';
+        busAudio.volume = 0.9;
+
+        const walkAudio = new Audio('assets/audio/Caminar.wav');
+        walkAudio.preload = 'auto';
+        walkAudio.volume = 0.9;
+
+        function playIntroAudio() {
+            if (!introAudio.paused) return;
+            introAudio.play().catch(() => {
+                document.body.addEventListener('click', () => {
+                    introAudio.play().catch(() => {});
+                }, { once: true });
+            });
+        }
+
+        function playBusAudio() {
+            if (!introAudio.paused) {
+                introAudio.pause();
+                introAudio.currentTime = 0;
+            }
+            if (!walkAudio.paused) {
+                walkAudio.pause();
+                walkAudio.currentTime = 0;
+            }
+            busAudio.currentTime = 0;
+            busAudio.play().catch(() => {});
+        }
+
+        function playWalkAudio() {
+            if (!introAudio.paused) {
+                introAudio.pause();
+                introAudio.currentTime = 0;
+            }
+            if (!busAudio.paused) {
+                busAudio.pause();
+                busAudio.currentTime = 0;
+            }
+            walkAudio.currentTime = 0;
+            walkAudio.play().catch(() => {});
+        }
+
+        function stopBusAudio() {
+            if (!busAudio.paused) {
+                busAudio.pause();
+                busAudio.currentTime = 0;
+            }
+        }
+
+        let stress = 0;
+
+        const scenes = {
+            intro: {
+                text: "Estás llegando tarde. Te encuentras en la Plaza Avaroa rumbo a San Pedro. El ruido del tráfico, la multitud y la presión del tiempo te abruman. Miras tu reloj: el tiempo corre y debes decidir rápidamente cómo avanzar.",
+                options: [
+                    { text: "Tomar minibús", next: "minibus", stress: 0 },
+                    { text: "Caminar", next: "walk", stress: 0 }
+                ]
+            },
+            minibus: {
+                text: "Subes al minibús, pero está completamente lleno y no avanza. Un bebé llora, el tráfico está detenido y una señora comienza a discutir con un policía. Recibes una llamada preguntando dónde estás.",
+                options: [
+                    { text: "Permanecer en el minibús", next: "badA", stress: 15 },
+                    { text: "Bajarte y caminar", next: "walk", stress: 5 }
+                ]
+            },
+            badA: {
+                text: "Pierdes demasiado tiempo atrapado en el tráfico. Recibes una llamada informándote que ya es demasiado tarde para llegar. La pantalla se pone en negro.",
+                options: []
+            },
+            walk: {
+                text: "Decides avanzar a pie. La calle está llena de gente y estímulos visuales. Alguien te choca mientras intentas abrirte paso.",
+                options: [
+                    { text: "Cruzar por el medio del Prado", next: "cruzarPrado", stress: 5 },
+                    { text: "Seguir por la acera", next: "acera", stress: 0 }
+                ]
+            },
+            cruzarPrado: {
+                text: "El espacio está más despejado. Caminas rápidamente y comienzas a correr, logrando avanzar sin interrupciones.\n\nHas llegado a la zona de San Francisco.",
+                options: [
+                    { text: "Continuar", next: "escenarioBIntro", stress: 0 }
+                ]
+            },
+            acera: {
+                text: "Sigues caminando por la acera, pero el ruido y la multitud te distraen. Resbalas con la grasa de un puesto de comida y caes al suelo.",
+                options: [
+                    { text: "Discutir con la vendedora", next: "badB", stress: 20 },
+                    { text: "Ignorar el incidente y continuar", next: "escenarioBIntro", stress: 0 }
+                ]
+            },
+            escenarioBIntro: {
+                text: "Has superado el primer tramo y llegas a San Francisco. Aquí empieza el Escenario 1B: el caos del tráfico y la última parte del viaje.",
+                options: [
+                    { text: "Continuar", next: "llegadaSanFrancisco", stress: 0 }
+                ]
+            },
+            badB: {
+                text: "La discusión se prolonga y pierdes demasiado tiempo. Recibes una llamada informándote que ya es demasiado tarde para llegar. La pantalla se pone en negro.",
+                options: []
+            },
+            llegadaSanFrancisco: {
+                text: "Llegas a la zona de San Francisco, pero el caos continúa. El tráfico está completamente colapsado, se escuchan bocinas y sirenas, y varias calles están cerradas. A pesar de haber avanzado, aún debes superar este último obstáculo para llegar a tu destino.",
+                options: [
+                    { text: "Cruzar entre los autos detenidos", next: "cruzarAutos", stress: 5 },
+                    { text: "Buscar una ruta alternativa", next: "rutaAlternativa", stress: 0 },
+                    { text: "Pedir indicaciones a un policía", next: "policia", stress: 0 },
+                    { text: "Esperar a que el tráfico se despeje", next: "esperar", stress: 0 }
+                ]
+            },
+            cruzarAutos: {
+                text: "Avanzas con dificultad entre los vehículos detenidos.",
+                options: [
+                    { text: "Mantener la calma", next: "good", stress: 0 },
+                    { text: "Apresurarte y correr", next: "badC", stress: 15 }
+                ]
+            },
+            good: {
+                text: "Logras atravesar el tráfico de manera segura y llegas a tu destino a tiempo.",
+                options: []
+            },
+            badC: {
+                text: "En el intento por apresurarte, tropiezas y pierdes tiempo, impidiendo que completes tu objetivo.",
+                options: []
+            },
+            rutaAlternativa: {
+                text: "Te alejas de la multitud en busca de calles menos congestionadas.",
+                options: [
+                    { text: "Confiar en tu intuición", next: "neutral", stress: 5 },
+                    { text: "Consultar el GPS en tu celular", next: "good", stress: 0 }
+                ]
+            },
+            neutral: {
+                text: "Encuentras una salida, pero el recorrido es más largo de lo esperado y llegas con retraso.",
+                options: []
+            },
+            policia: {
+                text: "Te acercas a un policía para pedir ayuda.",
+                options: [
+                    { text: "Seguir sus indicaciones", next: "good", stress: 0 },
+                    { text: "Ignorar las indicaciones", next: "badD", stress: 15 }
+                ]
+            },
+            badD: {
+                text: "Terminas en una calle sin salida y pierdes demasiado tiempo.",
+                options: []
+            },
+            esperar: {
+                text: "Decides esperar a que el tráfico disminuya.",
+                options: [
+                    { text: "Mantener la paciencia", next: "neutral", stress: 0 },
+                    { text: "Cambiar de decisión", next: "rutaAlternativa", stress: 0 }
+                ]
+            }
+        };
+
+        function updateStress(amount) {
+            stress += amount;
+            stress = Math.min(100, Math.max(0, stress));
+            document.getElementById("stressValue").textContent = stress;
+            document.getElementById("stressFill").style.width = stress + "%";
+        }
+
+        function showScene(sceneKey) {
+            const scene = scenes[sceneKey];
+            const textElement = document.getElementById("text");
+            const optionsElement = document.getElementById("options");
+
+            if (!scene) return;
+
+            textElement.textContent = scene.text;
+            optionsElement.innerHTML = "";
+
+            if (!scene.options || scene.options.length === 0) {
+                optionsElement.innerHTML = '<button class="button restart" onclick="restartGame()">Reiniciar experiencia</button>';
+                return;
+            }
+
+            scene.options.forEach(option => {
+                const button = document.createElement("button");
+                button.className = "button";
+                button.textContent = option.text;
+                button.onclick = () => {
+                    if (option.next === "minibus") {
+                        playBusAudio();
+                    }
+                    if (option.next === "walk") {
+                        stopBusAudio();
+                        playWalkAudio();
+                    }
+                    updateStress(option.stress);
+                    showScene(option.next);
+                };
+                optionsElement.appendChild(button);
+            });
+        }
+
+        function startExperience() {
+            document.body.style.backgroundImage = 'none';
+            document.body.style.backgroundColor = '#000';
+            document.getElementById("startSection").classList.add("hidden");
+            const videoBg = document.getElementById("videoBg");
+            videoBg.classList.remove("hidden");
+            videoBg.classList.add("visible");
+            document.getElementById("gameContent").classList.add("visible");
+            playIntroAudio();
+            showScene("intro");
+        }
+
+        function restartGame() {
+            stress = 0;
+            updateStress(0);
+            showScene("intro");
+        }
+
+        document.getElementById("startButton").addEventListener("click", startExperience);
+        updateStress(0);
+        playIntroAudio();
+    </script>
+</body>
+</html>
+
+<!-- Que la vaya de un lado a otro, tipo tectonico,
+ El titulo vaya al medio con el boton que diga empezar, 
+ una vez que se haga click en el boton, se lo lleva a otra 
+ parte de la pagina donde se estara reproduciendo un video en loop,
+ una vez que se carga la pagina, aparecen dos imagenes al principio como popups-->
